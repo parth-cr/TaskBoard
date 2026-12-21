@@ -1,0 +1,20 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Secrets: never commit these
+.env
+*.pem
+*.key
+
+# Server state
+.deployed_tag
+certbot/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

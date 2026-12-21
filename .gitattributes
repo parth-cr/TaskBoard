@@ -1,0 +1,5 @@
+# Keep Unix line endings so shell scripts and configs work on Linux/EC2
+# (Windows CRLF breaks bash scripts with "$'\r': command not found")
+* text=auto eol=lf
+*.png binary
+*.jpg binary

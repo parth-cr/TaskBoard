@@ -1,0 +1,84 @@
+# Production (EC2): pulls pre-built images from Docker Hub; nothing is built on the server.
+# Values come from /opt/taskboard/.env (see .env.example); IMAGE_TAG is set by scripts/deploy.sh.
+#   IMAGE_TAG=sha-abc1234 docker compose -f docker-compose.prod.yml up -d
+name: taskboard
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskboard}
+      POSTGRES_USER: ${POSTGRES_USER:-taskboard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # No published ports: the database is only reachable on the internal network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    logging: *default-logging
+    networks: [data]
+
+  backend:
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME must be set in .env}/taskboard-backend:${IMAGE_TAG:?IMAGE_TAG is required}
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-taskboard}
+      PGUSER: ${POSTGRES_USER:-taskboard}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    logging: *default-logging
+    networks: [data, edge]
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/taskboard-frontend:${IMAGE_TAG}
+    restart: unless-stopped
+    mem_limit: 64m
+    logging: *default-logging
+    networks: [edge]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      # NGINX_MODE=http (default) or https (after the certificate is issued)
+      - ./nginx/${NGINX_MODE:-http}:/etc/nginx/templates:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    mem_limit: 64m
+    logging: *default-logging
+    networks: [edge]
+
+volumes:
+  pgdata:
+
+networks:
+  edge:
+  data:
+    internal: true # no internet access for the database network
