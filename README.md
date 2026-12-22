@@ -10,6 +10,9 @@
 > A React + Node.js + PostgreSQL task app, containerized with optimized Docker images, served behind an
 > Nginx reverse proxy with HTTPS, and automatically tested, built, and deployed to AWS EC2 by GitHub Actions,
 > with **automatic rollback** if the new version is unhealthy.
+>
+> **Full walkthrough:** [End-to-End Guide](docs/END_TO_END_GUIDE.md)
+> covers the whole process, from local setup to the live deployment, plus the problems hit on the way.
 
 ---
 
@@ -250,10 +253,14 @@ _Add these to `docs/` after you deploy:_
 
 ## 🧗 Challenges & Learnings
 
-_Write your own as you go. Interviewers love this section. Examples:_
-- Why the backend container started before PostgreSQL was ready → solved with health checks + retry loop
-- CRLF line endings from Windows broke `deploy.sh` on Linux → solved with `.gitattributes`
-- ...
+- **CI couldn't log in to Docker Hub:** the credentials were saved as Codespaces secrets, which workflows can't read.
+  Moving them to Actions secrets fixed it.
+- **The first deploy failed with `ssh: no key found`:** the private key hadn't been saved correctly in GitHub. The log
+  showed that the server was reachable, which narrowed it down to the key.
+- **The website ports timed out:** the AWS security group allowed only SSH. After adding rules for 80 and 443, the error
+  changed to "connection refused", which showed the network was open and only the app was missing.
+
+The full list is in the [End-to-End Guide](docs/END_TO_END_GUIDE.md#12-problems-we-hit-and-how-we-fixed-them).
 
 ---
 
@@ -278,5 +285,6 @@ _Write your own as you go. Interviewers love this section. Examples:_
 
 > Containerized a 3-tier web application (React, Node.js, PostgreSQL) using multi-stage, non-root Docker
 > images (**92% smaller**, 2.3 GB → 184 MB) and built a GitHub Actions CI/CD pipeline that tests, builds, and deploys immutable
-> images to AWS EC2 behind Nginx with HTTPS, with health-checked deployments and automatic rollback, cutting
-> deployment time from **~30 min (manual) to under 5 min**.
+> images to AWS EC2 behind Nginx, with health-checked deployments that complete in **about 1 minute**.
+
+Add HTTPS and automatic rollback to this bullet once they've been enabled and tested.
