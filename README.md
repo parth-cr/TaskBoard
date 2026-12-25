@@ -13,6 +13,9 @@
 >
 > **Full walkthrough:** [End-to-End Guide](docs/END_TO_END_GUIDE.md)
 > covers the whole process, from local setup to the live deployment, plus the problems hit on the way.
+>
+> **Next project:** [TaskBoard-Infra](https://github.com/parth-cr/TaskBoard-Infra) runs this app on load-balanced servers,
+> using Terraform, Ansible and a Jenkins DevSecOps pipeline.
 
 ---
 
@@ -266,8 +269,8 @@ The full list is in the [End-to-End Guide](docs/END_TO_END_GUIDE.md#12-problems-
 
 ## 🔮 Future Improvements (covered in later projects)
 
-- Provision EC2/VPC with **Terraform** instead of the console (Project 2)
-- Image vulnerability scanning with **Trivy** and code quality with **SonarQube** (Project 2)
+- Provision EC2/VPC with **Terraform** instead of the console: see [TaskBoard-Infra](https://github.com/parth-cr/TaskBoard-Infra)
+- Image vulnerability scanning with **Trivy** and code quality with **SonarQube**: see [TaskBoard-Infra](https://github.com/parth-cr/TaskBoard-Infra)
 - Replace SSH deploys with **AWS SSM** or a pull-based model (Project 3: GitOps)
 - Monitoring with **Prometheus + Grafana** (Project 3)
 
